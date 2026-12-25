@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { ArrowDownRight, ArrowRight, ArrowUpRight, AudioLines, Blocks, Braces, Command, Database, Fingerprint, Layers3, Menu, Network, Orbit, Plus, Search, ShieldCheck, X } from 'lucide-react'
+import { ArrowDownRight, ArrowRight, ArrowUpRight, AudioLines, Blocks, Braces, Database, Fingerprint, Layers3, Menu, Network, Orbit, Plus, Search, ShieldCheck, X } from 'lucide-react'
 
 type Product = { id: string; name: string; discipline: string; description: string; status: string; icon: typeof Orbit; accent: string; detail: string }
 const products: Product[] = [
