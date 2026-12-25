@@ -41,6 +41,22 @@ function App() {
   const [query, setQuery] = useState('')
   const [selected, setSelected] = useState<Product | null>(null)
   const [menuOpen, setMenuOpen] = useState(false)
+  const searchRef = useRef<HTMLInputElement>(null)
+  const selectedProfile = selected ? productProfiles[selected.id] : null
+  useEffect(() => {
+    const handleShortcuts = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault()
+        searchRef.current?.focus()
+      }
+      if (event.key === 'Escape') {
+        setSelected(null)
+        setMenuOpen(false)
+      }
+    }
+    window.addEventListener('keydown', handleShortcuts)
+    return () => window.removeEventListener('keydown', handleShortcuts)
+  }, [])
   const visibleProducts = useMemo(() => products.filter((item) => {
     const matchesFilter = activeFilter === 'All systems' || item.discipline.toLowerCase().includes(activeFilter.toLowerCase())
     const matchesQuery = (item.name + ' ' + item.description + ' ' + item.discipline).toLowerCase().includes(query.toLowerCase())
