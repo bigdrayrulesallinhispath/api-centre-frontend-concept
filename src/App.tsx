@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
   ArrowDownRight, ArrowRight, ArrowUpRight, Atom, Blocks,
@@ -51,11 +51,28 @@ function EcosystemVisual() {
 }
 
 function App() {
-  const [theme, setTheme] = useState<'dark' | 'light'>('dark')
+  const [theme, setTheme] = useState<'dark' | 'light'>(() => (localStorage.getItem('api-centre-theme') as 'dark' | 'light') || 'dark')
+  const [selectedProduct, setSelectedProduct] = useState<Product | null>(null)
+  const searchInput = useRef<HTMLInputElement>(null)
   const [activeCategory, setActiveCategory] = useState('All products')
   const [search, setSearch] = useState('')
   const [mobileOpen, setMobileOpen] = useState(false)
   const [activeMenu, setActiveMenu] = useState(false)
+
+  useEffect(() => { localStorage.setItem('api-centre-theme', theme) }, [theme])
+
+  useEffect(() => {
+    const handleShortcut = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault()
+        document.getElementById('products')?.scrollIntoView({ behavior: 'smooth' })
+        window.setTimeout(() => searchInput.current?.focus(), 350)
+      }
+      if (event.key === 'Escape') { setSelectedProduct(null); setActiveMenu(false); setMobileOpen(false) }
+    }
+    window.addEventListener('keydown', handleShortcut)
+    return () => window.removeEventListener('keydown', handleShortcut)
+  }, [])
 
   const filteredProducts = useMemo(() => products.filter((product) => {
     const matchesCategory = activeCategory === 'All products' || product.category === activeCategory
@@ -117,12 +134,14 @@ function App() {
             <p>Start with what you need. Connect more when you're ready. Every product has a purpose — and its own place in the ecosystem.</p>
           </div>
           <div className="discovery-toolbar">
-            <div className="search-field"><Search size={18} /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search APIs, tools and services..." aria-label="Search products" /><kbd>⌘ K</kbd></div>
+            <div className="search-field"><Search size={18} /><input ref={searchInput} value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search APIs, tools and services..." aria-label="Search products" /><kbd>⌘ K</kbd></div>
             <button className="filter-button" onClick={() => { setActiveCategory('All products'); setSearch('') }}>Reset filters <X size={14} /></button>
           </div>
+          <div className="category-scroll-hint">SWIPE TO EXPLORE CATEGORIES <ArrowRight size={12} /></div>
           <div className="category-row" role="tablist" aria-label="Product categories">
             {categories.map((category) => <button key={category} role="tab" aria-selected={activeCategory === category} className={`category-chip ${activeCategory === category ? 'selected' : ''}`} onClick={() => setActiveCategory(category)}>{category}</button>)}
           </div>
+          <div className="catalogue-disclaimer"><span className="demo-pill">CONCEPT DATA</span> Product names, descriptions and availability are illustrative placeholders, not live service listings.</div>
           <div className="product-grid">
             <AnimatePresence mode="popLayout">
               {filteredProducts.map((product, index) => {
@@ -130,7 +149,7 @@ function App() {
                 return <motion.article className="product-card" key={product.name} layout initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 12 }} transition={{ duration: 0.24, delay: index * 0.025 }}>
                   <div className="product-card-top"><span className={`product-icon ${product.tone}`}><Icon size={20} strokeWidth={1.8} /></span><span className={`product-status ${product.status === 'Available' ? 'available' : ''}`}><i />{product.status}</span></div>
                   <div className="product-card-copy"><span className="product-tag">{product.tag}</span><h3>{product.name}</h3><p>{product.description}</p></div>
-                  <div className="product-card-bottom"><span>{product.category}</span><button aria-label={`View ${product.name}`} className="card-arrow" onClick={() => setSearch(product.name)}><ArrowUpRight size={18} /></button></div>
+                  <div className="product-card-bottom"><span>{product.category}</span><button aria-label={`View ${product.name}`} className="card-arrow" onClick={() => setSelectedProduct(product)}><ArrowUpRight size={18} /></button></div>
                 </motion.article>
               })}
             </AnimatePresence>
