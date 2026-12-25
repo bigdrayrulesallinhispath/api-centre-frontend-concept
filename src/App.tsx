@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
-  ArrowDownRight, ArrowRight, ArrowUpRight, Atom, AudioWaveform, Blocks,
+  ArrowDownRight, ArrowRight, ArrowUpRight, Atom, Blocks,
   Box, Braces, Check, ChevronDown, Command, Cpu, Database, Fingerprint,
   Globe2, Layers3, Menu, Moon, Network, Search, ShieldCheck, Sparkles,
   Sun, Terminal, X, Zap,
