@@ -65,6 +65,7 @@ function App() {
   }), [activeCategory, search])
 
   const scrollToProducts = () => document.getElementById('products')?.scrollIntoView({ behavior: 'smooth' })
+  const PreviewIcon = selectedProduct?.icon
 
   return (
     <div className="app-shell" data-theme={theme}>
@@ -157,6 +158,22 @@ function App() {
           </div>
         </section>
       </main>
+
+      <AnimatePresence>
+        {selectedProduct && PreviewIcon && <motion.div className="modal-backdrop" role="presentation" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onMouseDown={(event) => { if (event.target === event.currentTarget) setSelectedProduct(null) }}>
+          <motion.section className="product-modal" role="dialog" aria-modal="true" aria-labelledby="product-modal-title" initial={{ opacity: 0, y: 18, scale: .98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 12, scale: .98 }}>
+            <button className="modal-close" aria-label="Close product preview" onClick={() => setSelectedProduct(null)}><X size={19} /></button>
+            <div className="eyebrow"><span className="eyebrow-line" /> PRODUCT PREVIEW / CONCEPT</div>
+            <div className="modal-product-icon"><PreviewIcon size={25} /></div>
+            <span className="product-tag">{selectedProduct.tag}</span>
+            <h2 id="product-modal-title">{selectedProduct.name}</h2>
+            <p>{selectedProduct.description}</p>
+            <div className="modal-meta"><span>Category</span><strong>{selectedProduct.category}</strong><span>Concept status</span><strong>{selectedProduct.status}</strong></div>
+            <div className="modal-note">This is a design concept preview. Product functionality, availability and documentation will be confirmed by the API-CENTRE team.</div>
+            <button className="button button-primary modal-action" onClick={() => setSelectedProduct(null)}>Back to ecosystem <ArrowRight size={16} /></button>
+          </motion.section>
+        </motion.div>}
+      </AnimatePresence>
 
       <footer className="site-footer section-wrap">
         <div className="footer-main"><a className="brand" href="#top"><span className="brand-symbol"><Command size={19} /></span><span className="brand-name">API<span>-</span>CENTRE</span></a><p>A connected foundation for what<br />you want to build next.</p><div className="footer-social"><a href="#top" aria-label="Website"><Globe2 size={17} /></a><a href="#top" aria-label="Developer resources"><Terminal size={17} /></a></div></div>
