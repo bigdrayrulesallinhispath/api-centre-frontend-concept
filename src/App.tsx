@@ -1,208 +1,129 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import {
-  ArrowDownRight, ArrowRight, ArrowUpRight, Atom, Blocks,
-  Box, Braces, Check, ChevronDown, Command, Cpu, Database, Fingerprint,
-  Globe2, Layers3, Menu, Moon, Network, Search, ShieldCheck, Sparkles,
-  Sun, Terminal, X, Zap,
-} from 'lucide-react'
+import { ArrowDownRight, ArrowRight, ArrowUpRight, AudioLines, Blocks, Braces, Database, Fingerprint, Layers3, Menu, Network, Orbit, Plus, Search, ShieldCheck, X } from 'lucide-react'
 
-type Product = {
-  name: string
-  description: string
-  category: string
-  tag: string
-  icon: typeof Box
-  tone: string
-  status: string
+type Product = { id: string; name: string; discipline: string; description: string; status: string; icon: typeof Orbit; accent: string; detail: string }
+const products: Product[] = [
+  { id: '01', name: 'Orbit', discipline: 'Platform infrastructure', description: 'A shared foundation for identity, sessions and connected application workflows.', status: 'Existing platform', icon: Orbit, accent: 'violet', detail: 'Orbit is an existing platform asset being evaluated as part of the wider API-CENTRE ecosystem. Its eventual role and integration boundaries require product and engineering validation.' },
+  { id: '02', name: 'API Gateway', discipline: 'API management', description: 'A considered access layer for discovering, routing and governing API capabilities.', status: 'In development', icon: Network, accent: 'blue', detail: 'A proposed gateway experience for API discovery, routing, access policies and operational visibility. Scope and service boundaries remain subject to engineering validation.' },
+  { id: '03', name: 'Memory Engine', discipline: 'AI & data', description: 'Structured context and continuity for applications that need to remember.', status: 'Concept', icon: Database, accent: 'lime', detail: 'A proposed service for structured context, retrieval and persistent application memory. This concept does not imply an implemented production service.' },
+  { id: '04', name: 'Identity Core', discipline: 'Identity & security', description: 'Flexible identity and access foundations for independently usable products.', status: 'In development', icon: Fingerprint, accent: 'amber', detail: 'A proposed shared identity layer. Individual products may have different access requirements; a single mandatory sign-in flow is not assumed.' },
+  { id: '05', name: 'Developer Console', discipline: 'Developer experience', description: 'A focused workspace for projects, credentials, usage and service operations.', status: 'Concept', icon: Braces, accent: 'coral', detail: 'A proposed developer workspace for managing projects and inspecting connected services. All dashboard data shown in this concept is illustrative.' },
+  { id: '06', name: 'Connect', discipline: 'Integrations', description: 'Reliable connections between services, events and the systems around them.', status: 'Concept', icon: Blocks, accent: 'cyan', detail: 'A proposed integration layer for connecting products and external services through dependable event-driven workflows.' },
+]
+const disciplines = ['All systems', 'Infrastructure', 'API management', 'AI & data', 'Identity & security', 'Developer experience', 'Integrations']
+
+const productProfiles: Record<string, { capabilities: string[]; relationship: string; role: string }> = {
+  '01': { role: 'Shared platform foundation', capabilities: ['Session and application foundations', 'Reusable platform workflows', 'Integration boundaries for connected products'], relationship: 'Orbit is being assessed as a foundational platform asset. Its exact responsibilities should be defined alongside the gateway, identity and product-specific services.' },
+  '02': { role: 'API access and control plane', capabilities: ['API discovery and service routing', 'Credential and access policy management', 'Operational visibility and usage controls'], relationship: 'The gateway may connect product interfaces to independently deployed services. Authentication, policy and metering should remain modular rather than becoming one mandatory global workflow.' },
+  '03': { role: 'Context and data services', capabilities: ['Structured context storage', 'Retrieval and continuity workflows', 'Application-level memory controls'], relationship: 'Memory should be consumed only by products that need persistent context, with explicit data boundaries and product-level control.' },
+  '04': { role: 'Identity and trust services', capabilities: ['Identity primitives and verification', 'Permission and access policy foundations', 'Session and account lifecycle support'], relationship: 'Identity can be shared where useful, while each product retains the freedom to choose its own access model and onboarding requirements.' },
+  '05': { role: 'Developer operations workspace', capabilities: ['Project and environment management', 'Credential and usage visibility', 'Service diagnostics and operational workflows'], relationship: 'The console can act as a developer-facing control surface for supported services without implying that every product must be managed from one dashboard.' },
+  '06': { role: 'Integration and event layer', capabilities: ['External service connections', 'Event and workflow orchestration', 'Integration health and delivery visibility'], relationship: 'Connect can bridge internal products and external systems through explicit contracts, observable events and resilient integration patterns.' },
 }
 
-const products: Product[] = [
-  { name: 'Orbit', description: 'A connected foundation for persistent sessions, identity and intelligent workflows.', category: 'Infrastructure', tag: 'Platform layer', icon: Atom, tone: 'violet', status: 'Available' },
-  { name: 'API Gateway', description: 'A unified access layer for discovering, routing and managing API capabilities.', category: 'APIs', tag: 'API management', icon: Network, tone: 'blue', status: 'In development' },
-  { name: 'Memory Engine', description: 'Give applications continuity with structured context and persistent memory.', category: 'AI & Data', tag: 'Intelligence', icon: Database, tone: 'cyan', status: 'Concept' },
-  { name: 'Identity Core', description: 'A flexible identity layer for secure access across connected experiences.', category: 'Security', tag: 'Authentication', icon: Fingerprint, tone: 'green', status: 'In development' },
-  { name: 'Developer Console', description: 'A focused workspace to inspect usage, manage projects and work with services.', category: 'Developer Tools', tag: 'Workspace', icon: Terminal, tone: 'orange', status: 'Concept' },
-  { name: 'Connect', description: 'Bring services together through dependable integrations and event-driven flows.', category: 'Infrastructure', tag: 'Integrations', icon: Blocks, tone: 'pink', status: 'Concept' },
-]
+function Mark() {
+  return <span className="brand-mark" aria-hidden="true"><span /><span /><span /><span /></span>
+}
 
-const categories = ['All products', 'APIs', 'AI & Data', 'Infrastructure', 'Developer Tools', 'Security']
-
-function EcosystemVisual() {
-  return (
-    <div className="ecosystem-visual" aria-label="Abstract illustration of connected developer services">
-      <div className="visual-orbit orbit-one" />
-      <div className="visual-orbit orbit-two" />
-      <div className="visual-orbit orbit-three" />
-      <div className="visual-glow" />
-      <div className="visual-core">
-        <div className="core-mark"><Command size={31} strokeWidth={1.6} /></div>
-        <span>API-CENTRE</span>
-        <small>CONNECTED BY DESIGN</small>
-      </div>
-      <div className="node node-api"><Braces size={19} /><span>APIs</span></div>
-      <div className="node node-data"><Database size={19} /><span>DATA</span></div>
-      <div className="node node-dev"><Terminal size={19} /><span>TOOLS</span></div>
-      <div className="node node-sec"><ShieldCheck size={19} /><span>IDENTITY</span></div>
-      <div className="visual-coordinate">ECOSYSTEM / 001</div>
-      <div className="visual-caption"><span className="pulse-dot" /> SYSTEMS IN SYNC</div>
-    </div>
-  )
+function SignalField() {
+  return <div className="signal-field" aria-hidden="true">
+    <div className="signal-orbit orbit-one" /><div className="signal-orbit orbit-two" /><div className="signal-orbit orbit-three" />
+    <div className="signal-core"><Mark /><span>AC / CORE</span></div>
+    <i className="signal-point point-one" /><i className="signal-point point-two" /><i className="signal-point point-three" />
+    <div className="signal-label label-one">IDENTITY <b>01</b></div><div className="signal-label label-two">ROUTING <b>02</b></div><div className="signal-label label-three">CONTEXT <b>03</b></div>
+    <div className="signal-coordinate">FIG. 01 — CONNECTED SYSTEMS / NOT TO SCALE</div>
+  </div>
 }
 
 function App() {
-  const [theme, setTheme] = useState<'dark' | 'light'>(() => (localStorage.getItem('api-centre-theme') as 'dark' | 'light') || 'dark')
-  const [selectedProduct, setSelectedProduct] = useState<Product | null>(null)
-  const searchInput = useRef<HTMLInputElement>(null)
-  const [activeCategory, setActiveCategory] = useState('All products')
-  const [search, setSearch] = useState('')
-  const [mobileOpen, setMobileOpen] = useState(false)
-  const [activeMenu, setActiveMenu] = useState(false)
-
-  useEffect(() => { localStorage.setItem('api-centre-theme', theme) }, [theme])
-
+  const [activeFilter, setActiveFilter] = useState('All systems')
+  const [query, setQuery] = useState('')
+  const [selected, setSelected] = useState<Product | null>(null)
+  const [menuOpen, setMenuOpen] = useState(false)
+  const searchRef = useRef<HTMLInputElement>(null)
+  const selectedProfile = selected ? productProfiles[selected.id] : null
   useEffect(() => {
-    const handleShortcut = (event: KeyboardEvent) => {
+    const handleShortcuts = (event: KeyboardEvent) => {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
         event.preventDefault()
-        document.getElementById('products')?.scrollIntoView({ behavior: 'smooth' })
-        window.setTimeout(() => searchInput.current?.focus(), 350)
+        searchRef.current?.focus()
       }
-      if (event.key === 'Escape') { setSelectedProduct(null); setActiveMenu(false); setMobileOpen(false) }
+      if (event.key === 'Escape') {
+        setSelected(null)
+        setMenuOpen(false)
+      }
     }
-    window.addEventListener('keydown', handleShortcut)
-    return () => window.removeEventListener('keydown', handleShortcut)
+    window.addEventListener('keydown', handleShortcuts)
+    return () => window.removeEventListener('keydown', handleShortcuts)
   }, [])
+  const visibleProducts = useMemo(() => products.filter((item) => {
+    const matchesFilter = activeFilter === 'All systems' || item.discipline.toLowerCase().includes(activeFilter.toLowerCase())
+    const matchesQuery = (item.name + ' ' + item.description + ' ' + item.discipline).toLowerCase().includes(query.toLowerCase())
+    return matchesFilter && matchesQuery
+  }), [activeFilter, query])
 
-  const filteredProducts = useMemo(() => products.filter((product) => {
-    const matchesCategory = activeCategory === 'All products' || product.category === activeCategory
-    const term = search.trim().toLowerCase()
-    const matchesSearch = !term || [product.name, product.description, product.category, product.tag].join(' ').toLowerCase().includes(term)
-    return matchesCategory && matchesSearch
-  }), [activeCategory, search])
-
-  const scrollToProducts = () => document.getElementById('products')?.scrollIntoView({ behavior: 'smooth' })
-  const PreviewIcon = selectedProduct?.icon
-
-  return (
-    <div className="app-shell" data-theme={theme}>
-      <div className="ambient ambient-one" />
-      <div className="ambient ambient-two" />
-      <header className="site-header">
-        <a className="brand" href="#top" aria-label="API-CENTRE home">
-          <span className="brand-symbol"><Command size={19} strokeWidth={2.3} /></span>
-          <span className="brand-name">API<span>-</span>CENTRE</span>
-        </a>
-        <nav className={`desktop-nav ${mobileOpen ? 'nav-open' : ''}`}>
-          <a className="nav-link active" href="#explore" onClick={() => setMobileOpen(false)}>Explore</a>
-          <a className="nav-link" href="#products" onClick={() => setMobileOpen(false)}>Products</a>
-          <div className="nav-dropdown-wrap">
-            <button className="nav-link nav-dropdown" onClick={() => setActiveMenu(!activeMenu)}>Developers <ChevronDown size={14} /></button>
-            {activeMenu && <div className="nav-dropdown-menu"><a href="#developers">Documentation <ArrowUpRight size={14} /></a><a href="#developers">API reference <ArrowUpRight size={14} /></a><a href="#developers">Resources <ArrowUpRight size={14} /></a></div>}
+  return <div className="site-shell">
+    <div className="top-rule"><span>API-CENTRE GROUP</span><span>PRODUCT ECOSYSTEM / 2026</span><span>INDEPENDENT SYSTEMS. SHARED POSSIBILITY.</span></div>
+    <header className="masthead">
+      <a className="wordmark" href="#top" aria-label="API-CENTRE home"><Mark /><span>API—CENTRE</span></a>
+      <nav className={menuOpen ? 'main-nav nav-visible' : 'main-nav'}>
+        <a href="#systems" onClick={() => setMenuOpen(false)}>The systems <sup>06</sup></a>
+        <a href="#principles" onClick={() => setMenuOpen(false)}>Our approach</a>
+        <a href="#architecture" onClick={() => setMenuOpen(false)}>Architecture</a>
+      </nav>
+      <div className="masthead-right"><span className="availability"><i /> BUILDING THE FOUNDATION</span><a className="contact-link" href="#contact">Get in touch <ArrowUpRight size={14} /></a><button className="menu-toggle" onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle navigation">{menuOpen ? <X /> : <Menu />}</button></div>
+    </header>
+    <main id="top">
+      <section className="opening">
+        <div className="opening-meta"><span><b>01</b> / A CONNECTED DEVELOPER ECOSYSTEM</span><span>BUILT FOR WHAT COMES NEXT <AudioLines size={14} /></span></div>
+        <div className="opening-grid">
+          <div className="opening-copy">
+            <p className="overline"><span className="overline-dash" /> INFRASTRUCTURE FOR THE NEXT GENERATION OF BUILDERS</p>
+            <h1>Make the<br /><em>parts</em> work<br />as <span>one.</span></h1>
+            <p className="opening-description">A growing ecosystem of developer products, infrastructure and intelligent services. Each system has a clear purpose. Together, they make more possible.</p>
+            <div className="opening-actions"><a className="action-primary" href="#systems">Explore the ecosystem <ArrowDownRight size={17} /></a><a className="action-text" href="#principles">What we believe <ArrowRight size={15} /></a></div>
+            <div className="opening-index"><span>INDEPENDENT BY DESIGN</span><span className="index-line" /><span>CONNECTED WITH INTENT</span></div>
           </div>
-          <a className="nav-link" href="#ecosystem" onClick={() => setMobileOpen(false)}>Ecosystem</a>
-        </nav>
-        <div className="header-actions">
-          <button className="theme-toggle" aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`} onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}>
-            {theme === 'dark' ? <Sun size={17} /> : <Moon size={17} />}
-          </button>
-          <a className="signin-link" href="#developers">Sign in</a>
-          <a className="button button-small button-primary header-cta" href="#products">Get started <ArrowUpRight size={15} /></a>
-          <button className="mobile-menu-button" aria-label="Toggle navigation" onClick={() => setMobileOpen(!mobileOpen)}>{mobileOpen ? <X /> : <Menu />}</button>
+          <SignalField />
         </div>
-      </header>
+        <div className="opening-foot"><span>ONE VISION. ONE UNMISTAKABLE IDENTITY. WORLD-CLASS EXECUTION.</span><span>SCROLL TO EXPLORE <ArrowDownRight size={13} /></span></div>
+      </section>
 
-      <main id="top">
-        <section className="hero-section" id="explore">
-          <div className="hero-copy">
-            <div className="eyebrow"><span className="eyebrow-line" /> THE DEVELOPER ECOSYSTEM <span className="eyebrow-index">01 / 04</span></div>
-            <h1>Build beyond<br /><span>boundaries.</span></h1>
-            <p className="hero-description">A connected ecosystem of APIs, tools and services designed to help you move from idea to implementation — without the friction.</p>
-            <div className="hero-actions">
-              <button className="button button-primary" onClick={scrollToProducts}>Explore the ecosystem <ArrowUpRight size={17} /></button>
-              <a className="button button-quiet" href="#developers">For developers <ArrowRight size={16} /></a>
-            </div>
-            <div className="hero-footnote"><span className="status-indicator" /> ONE ECOSYSTEM. ROOM TO BUILD.</div>
-          </div>
-          <EcosystemVisual />
-          <div className="hero-bottomline"><span>DISCOVER WHAT'S POSSIBLE</span><ArrowDownRight size={15} /><span className="hero-bottom-muted">SCROLL TO EXPLORE</span></div>
-        </section>
+      <section className="manifesto" id="principles">
+        <div className="manifesto-side"><span>02 / THE PRINCIPLE</span><span>DESIGN &amp; ENGINEERING</span></div>
+        <div className="manifesto-main"><p className="manifesto-kicker">A PLATFORM SHOULD FEEL LIKE IT WAS MEANT TO EXIST.</p><h2>Not a collection<br />of products.<br /><em>A coherent system.</em></h2><div className="manifesto-bottom"><p>We believe great infrastructure is more than a set of endpoints. It is a connected experience—clear in its structure, deliberate in its details and open to the way developers actually work.</p><div className="manifesto-stamp"><Mark /><span>DESIGNED WITH INTENT<br />BUILT TO CONNECT</span></div></div></div>
+      </section>
 
-        <section className="discovery-section section-wrap" id="products">
-          <div className="section-heading">
-            <div><div className="eyebrow"><span className="eyebrow-line" /> THE ECOSYSTEM</div><h2>Find your next<br /><span>building block.</span></h2></div>
-            <p>Start with what you need. Connect more when you're ready. Every product has a purpose — and its own place in the ecosystem.</p>
-          </div>
-          <div className="discovery-toolbar">
-            <div className="search-field"><Search size={18} /><input ref={searchInput} value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search APIs, tools and services..." aria-label="Search products" /><kbd>⌘ K</kbd></div>
-            <button className="filter-button" onClick={() => { setActiveCategory('All products'); setSearch('') }}>Reset filters <X size={14} /></button>
-          </div>
-          <div className="category-scroll-hint">SWIPE TO EXPLORE CATEGORIES <ArrowRight size={12} /></div>
-          <div className="category-row" role="tablist" aria-label="Product categories">
-            {categories.map((category) => <button key={category} role="tab" aria-selected={activeCategory === category} className={`category-chip ${activeCategory === category ? 'selected' : ''}`} onClick={() => setActiveCategory(category)}>{category}</button>)}
-          </div>
-          <div className="catalogue-disclaimer"><span className="demo-pill">CONCEPT DATA</span> Product names, descriptions and availability are illustrative placeholders, not live service listings.</div>
-          <div className="product-grid">
-            <AnimatePresence mode="popLayout">
-              {filteredProducts.map((product, index) => {
-                const Icon = product.icon
-                return <motion.article className="product-card" key={product.name} layout initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 12 }} transition={{ duration: 0.24, delay: index * 0.025 }}>
-                  <div className="product-card-top"><span className={`product-icon ${product.tone}`}><Icon size={20} strokeWidth={1.8} /></span><span className={`product-status ${product.status === 'Available' ? 'available' : ''}`}><i />{product.status}</span></div>
-                  <div className="product-card-copy"><span className="product-tag">{product.tag}</span><h3>{product.name}</h3><p>{product.description}</p></div>
-                  <div className="product-card-bottom"><span>{product.category}</span><button aria-label={`View ${product.name}`} className="card-arrow" onClick={() => setSelectedProduct(product)}><ArrowUpRight size={18} /></button></div>
-                </motion.article>
-              })}
-            </AnimatePresence>
-            {filteredProducts.length === 0 && <div className="empty-state"><Search size={22} /><h3>No matching products</h3><p>Try another keyword or choose a different category.</p><button onClick={() => { setSearch(''); setActiveCategory('All products') }}>Clear search</button></div>}
-          </div>
-          <div className="catalogue-link"><span>Showing {filteredProducts.length} of {products.length} ecosystem products</span><a href="#ecosystem">Explore the ecosystem <ArrowRight size={15} /></a></div>
-        </section>
+      <section className="systems-section" id="systems">
+        <div className="section-head"><div><span className="section-number">03 / THE ECOSYSTEM</span><h2>Distinct systems.<br /><em>Shared direction.</em></h2></div><p>Explore the capabilities taking shape across API-CENTRE. Each has its own discipline, role and product journey.</p></div>
+        <div className="system-tools"><div className="filter-list" aria-label="Filter systems">{disciplines.map((item) => <button key={item} className={activeFilter === item ? 'filter-active' : ''} onClick={() => setActiveFilter(item)}>{item}</button>)}</div><label className="system-search"><Search size={15} /><input ref={searchRef} value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Find a system" aria-label="Search systems" /><span>⌕</span></label></div>
+        <div className="system-grid">
+          <AnimatePresence mode="popLayout">{visibleProducts.map((item) => { const Icon = item.icon; return <motion.button layout key={item.id} className={'system-card product-card product-' + item.accent} onClick={() => setSelected(item)} initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 10 }} transition={{ duration: .25 }}>
+            <span className="card-top"><span>{item.id} / SYSTEM</span><span className="card-top-right">{item.discipline.toUpperCase()} <ArrowUpRight size={17} /></span></span><span className={"card-graphic product-art art-" + item.accent}><span className="art-orbit art-orbit-a" /><span className="art-orbit art-orbit-b" /><span className="art-grid" /><span className="art-signal" /><Icon size={31} strokeWidth={1.2} /></span><span className="card-copy"><span className="card-discipline">{item.discipline}</span><strong>{item.name}</strong><span className="card-description">{item.description}</span></span><span className="card-bottom"><span className="card-status"><i />{item.status}</span><span className="card-open">EXPLORE SYSTEM <Plus size={13} /></span></span>
+          </motion.button> })}</AnimatePresence>
+          {visibleProducts.length === 0 && <div className="no-results">No systems match that search. <button onClick={() => { setQuery(''); setActiveFilter('All systems') }}>Clear filters</button></div>}
+        </div>
+        <div className="systems-foot"><span>SHOWING {visibleProducts.length.toString().padStart(2, '0')} / 06 SYSTEMS</span><span>PRODUCT STATUS IS SUBJECT TO CHANGE AS THE ECOSYSTEM DEVELOPS</span></div>
+      </section>
 
-        <section className="developer-section" id="developers">
-          <div className="developer-inner section-wrap">
-            <div className="developer-copy"><div className="eyebrow"><span className="eyebrow-line" /> MADE FOR THE BUILDERS</div><h2>Less friction.<br /><span>More momentum.</span></h2><p>Everything around the API matters, too. Find the documentation, tools and infrastructure that help you build with confidence.</p><a className="button button-primary" href="#products">Explore developer tools <ArrowUpRight size={17} /></a></div>
-            <div className="developer-panel">
-              <div className="panel-topline"><span><span className="panel-dot" /> DEVELOPER WORKSPACE</span><span>PREVIEW / 001</span></div>
-              <div className="code-window"><div className="code-window-head"><div className="window-lights"><i /><i /><i /></div><span>quickstart.ts</span><span className="copy-label"><Check size={12} /> READY</span></div><pre><code><span className="code-purple">import</span> {'{ centre }'} <span className="code-purple">from</span> <span className="code-green">'@api-centre/sdk'</span>{'\n\n'}<span className="code-muted">// Connect to your ecosystem</span>{'\n'}<span className="code-purple">const</span> client = centre({'{'}{'\n'}  project: <span className="code-green">'your-project'</span>,{'\n'}  environment: <span className="code-green">'production'</span>{'\n'}{'}'}){'\n\n'}<span className="code-purple">await</span> client.connect()</code></pre></div>
-              <div className="developer-links"><a href="#products"><span className="dev-link-icon"><Braces size={17} /></span><span><strong>API reference</strong><small>Explore endpoints and capabilities</small></span><ArrowUpRight size={16} /></a><a href="#products"><span className="dev-link-icon"><Layers3 size={17} /></span><span><strong>Documentation</strong><small>Guides to get you moving</small></span><ArrowUpRight size={16} /></a><a href="#products"><span className="dev-link-icon"><Cpu size={17} /></span><span><strong>Developer resources</strong><small>Tools, patterns and support</small></span><ArrowUpRight size={16} /></a></div>
-            </div>
-          </div>
-        </section>
+      <section className="architecture-section" id="architecture">
+        <div className="architecture-heading"><span className="section-number">04 / HOW IT CONNECTS</span><h2>One foundation.<br /><em>Many ways forward.</em></h2><p>Products should remain useful on their own. Shared services create consistency where it adds value—not friction where it doesn't.</p></div>
+        <div className="architecture-visual">
+          <div className="architecture-caption"><span>ILLUSTRATIVE PLATFORM MODEL</span><span>FIG. 02 / LOGICAL VIEW</span></div>
+          <div className="architecture-products"><span>PRODUCT EXPERIENCES</span><div><b>ORBIT</b><b>GATEWAY</b><b>MEMORY</b><b>IDENTITY</b><b>MORE</b></div></div>
+          <div className="architecture-connectors"><i /><i /><i /><i /><i /></div>
+          <div className="architecture-shared"><span>SHARED CAPABILITIES — WHEN REQUIRED</span><div><b><Fingerprint /> Identity &amp; access</b><b><ShieldCheck /> Policy &amp; permissions</b><b><Layers3 /> Usage &amp; operations</b></div></div>
+          <div className="architecture-connectors base-connectors"><i /><i /><i /></div>
+          <div className="architecture-core"><Mark /><div><span>THE COMMON FOUNDATION</span><strong>API—CENTRE CORE</strong></div><span className="core-aside">STANDARDS / SERVICES / TRUST</span></div>
+          <div className="architecture-note">CONCEPTUAL ARCHITECTURE — FINAL BOUNDARIES REQUIRE PRODUCT &amp; ENGINEERING VALIDATION.</div>
+        </div>
+      </section>
 
-        <section className="ecosystem-section section-wrap" id="ecosystem">
-          <div className="ecosystem-banner">
-            <div className="banner-orb banner-orb-one" /><div className="banner-orb banner-orb-two" />
-            <div className="banner-content"><div className="eyebrow"><span className="eyebrow-line" /> BUILT TO WORK TOGETHER</div><h2>One ecosystem.<br /><span>Multiple possibilities.</span></h2><p>Start with one capability. Bring in more as your product grows. The ecosystem stays connected while every tool keeps its own identity.</p><a className="button button-primary" href="#products">Find your starting point <ArrowUpRight size={17} /></a></div>
-            <div className="banner-diagram"><div className="diagram-ring ring-a" /><div className="diagram-ring ring-b" /><div className="diagram-center"><Command size={27} /></div><div className="diagram-node dn-a"><Braces /></div><div className="diagram-node dn-b"><Database /></div><div className="diagram-node dn-c"><Fingerprint /></div><div className="diagram-node dn-d"><Zap /></div></div>
-          </div>
-        </section>
-      </main>
-
-      <AnimatePresence>
-        {selectedProduct && PreviewIcon && <motion.div className="modal-backdrop" role="presentation" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onMouseDown={(event) => { if (event.target === event.currentTarget) setSelectedProduct(null) }}>
-          <motion.section className="product-modal" role="dialog" aria-modal="true" aria-labelledby="product-modal-title" initial={{ opacity: 0, y: 18, scale: .98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 12, scale: .98 }}>
-            <button className="modal-close" aria-label="Close product preview" onClick={() => setSelectedProduct(null)}><X size={19} /></button>
-            <div className="eyebrow"><span className="eyebrow-line" /> PRODUCT PREVIEW / CONCEPT</div>
-            <div className="modal-product-icon"><PreviewIcon size={25} /></div>
-            <span className="product-tag">{selectedProduct.tag}</span>
-            <h2 id="product-modal-title">{selectedProduct.name}</h2>
-            <p>{selectedProduct.description}</p>
-            <div className="modal-meta"><span>Category</span><strong>{selectedProduct.category}</strong><span>Concept status</span><strong>{selectedProduct.status}</strong></div>
-            <div className="modal-note">This is a design concept preview. Product functionality, availability and documentation will be confirmed by the API-CENTRE team.</div>
-            <button className="button button-primary modal-action" onClick={() => setSelectedProduct(null)}>Back to ecosystem <ArrowRight size={16} /></button>
-          </motion.section>
-        </motion.div>}
-      </AnimatePresence>
-
-      <footer className="site-footer section-wrap">
-        <div className="footer-main"><a className="brand" href="#top"><span className="brand-symbol"><Command size={19} /></span><span className="brand-name">API<span>-</span>CENTRE</span></a><p>A connected foundation for what<br />you want to build next.</p><div className="footer-social"><a href="#top" aria-label="Website"><Globe2 size={17} /></a><a href="#top" aria-label="Developer resources"><Terminal size={17} /></a></div></div>
-        <div className="footer-column"><strong>Explore</strong><a href="#products">All products</a><a href="#products">Categories</a><a href="#ecosystem">Ecosystem</a></div>
-        <div className="footer-column"><strong>Developers</strong><a href="#developers">Documentation</a><a href="#developers">API reference</a><a href="#developers">Resources</a></div>
-        <div className="footer-column"><strong>Company</strong><a href="#top">About API-CENTRE</a><a href="#top">Contact</a><a href="#top">Privacy & terms</a></div>
-        <div className="footer-bottom"><span>© 2026 API-CENTRE. All rights reserved.</span><span>BUILT FOR WHAT'S NEXT <Sparkles size={13} /></span></div>
-      </footer>
-    </div>
-  )
+      <section className="closing" id="contact"><div className="closing-orbit" aria-hidden="true" /><div className="closing-copy"><span className="section-number">05 / THE WORK AHEAD</span><h2>Build what<br />connects <em>next.</em></h2><p>One vision. One unmistakable identity. World-class execution.</p><a href="#systems">Explore the systems <ArrowUpRight size={16} /></a></div><div className="closing-aside"><Mark /><span>API-CENTRE GROUP</span><small>INDEPENDENT SYSTEMS.<br />ONE CONNECTED FOUNDATION.</small></div></section>
+    </main>
+    <footer className="footer"><a className="wordmark" href="#top"><Mark /><span>API—CENTRE</span></a><span>© 2026 API-CENTRE GROUP</span><span>ONE VISION / ONE IDENTITY / WORLD-CLASS EXECUTION</span><a href="#top">BACK TO TOP ↑</a></footer>
+    <AnimatePresence>{selected && <motion.div className="detail-backdrop" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onMouseDown={(event) => { if (event.target === event.currentTarget) setSelected(null) }}><motion.section className="detail-panel" role="dialog" aria-modal="true" aria-labelledby="detail-title" initial={{ x: 35, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={{ x: 35, opacity: 0 }}><button className="detail-close" onClick={() => setSelected(null)} aria-label="Close system details"><X /></button><div className="dossier-head"><span className="section-number">{selected.id} / SYSTEM DOSSIER</span><span className="dossier-status"><i />{selected.status}</span></div><div className="dossier-layout"><div className={'dossier-art product-' + selected.accent}><div className="dossier-art-rings" /><div className="dossier-art-rings second" /><selected.icon size={54} strokeWidth={1.15} /><span>API—CENTRE / {selected.id}</span><small>FIG. {selected.id} — SYSTEM STUDY</small></div><div className="dossier-intro"><span className="card-discipline">{selected.discipline}</span><h2 id="detail-title">{selected.name}</h2><p>{selected.detail}</p><div className="dossier-role"><span>INTENDED ROLE</span><strong>{selectedProfile?.role}</strong></div></div></div><div className="dossier-content"><div className="dossier-block"><span>01 / CAPABILITY MAP</span><ul>{selectedProfile?.capabilities.map((capability) => <li key={capability}>{capability}</li>)}</ul></div><div className="dossier-block"><span>02 / SYSTEM RELATIONSHIPS</span><p>{selectedProfile?.relationship}</p></div></div><span className="detail-disclaimer">PROTOTYPE DISCLOSURE — This is a proposed product profile, not a confirmation of live functionality, production readiness or committed roadmap scope.</span><button className="detail-return" onClick={() => setSelected(null)}>Return to ecosystem <ArrowRight size={15} /></button></motion.section></motion.div>}</AnimatePresence>
+  </div>
 }
-
 export default App
