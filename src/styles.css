@@ -238,3 +238,64 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
  .product-card:nth-child(6) .card-graphic{height:175px}
 }
 @media(prefers-reduced-motion:reduce){.art-orbit,.art-grid,.product-card:before{transition:none}}
+
+
+/* Final prototype pass — product dossiers, system depth and interaction clarity. */
+.detail-backdrop{backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);padding:18px}
+.detail-panel{width:min(940px,100%);height:100%;max-height:calc(100dvh - 36px);margin:auto;padding:34px 48px 30px;overflow-y:auto;overscroll-behavior:contain;border:1px solid #ffffff70;box-shadow:0 35px 110px #07100d55}
+.detail-close{top:20px;right:20px;z-index:3;cursor:pointer;transition:background .2s,color .2s,transform .2s}
+.detail-close:hover{background:#1c211e;color:#f1f1e8;transform:rotate(90deg)}
+.dossier-head{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:4px 52px 18px 0;border-bottom:1px solid var(--line)}
+.dossier-status{display:flex;align-items:center;gap:8px;font:8px var(--mono);letter-spacing:.08em;color:#72776d;text-transform:uppercase}
+.dossier-status i{width:6px;height:6px;border-radius:50%;background:var(--blue);box-shadow:0 0 0 4px #354de51a}
+.dossier-layout{display:grid;grid-template-columns:.92fr 1.08fr;gap:42px;align-items:center;padding:32px 0 30px}
+.dossier-art{height:330px;position:relative;overflow:hidden;display:grid;place-items:center;isolation:isolate;color:var(--product-color);background:var(--product-wash);border:1px solid color-mix(in srgb,var(--product-color) 20%,transparent)}
+.dossier-art:before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,#ffffff88,transparent 54%,#00000008);z-index:-1}
+.dossier-art>svg{z-index:2;filter:drop-shadow(0 8px 12px #0002)}
+.dossier-art>span{position:absolute;left:17px;top:16px;font:7px var(--mono);letter-spacing:.12em}
+.dossier-art>small{position:absolute;right:17px;bottom:16px;font:6px var(--mono);letter-spacing:.1em;color:#62675d}
+.dossier-art-rings{position:absolute;width:220px;height:220px;border:1px solid color-mix(in srgb,var(--product-color) 50%,transparent);border-radius:50%;transform:scaleX(1.4) rotate(-25deg);box-shadow:0 0 0 22px color-mix(in srgb,var(--product-color) 6%,transparent),0 0 0 52px color-mix(in srgb,var(--product-color) 5%,transparent)}
+.dossier-art-rings.second{width:160px;height:260px;transform:rotate(48deg);border-style:dashed;opacity:.65}
+.dossier-intro{display:flex;flex-direction:column;align-items:flex-start}
+.dossier-intro h2{font:600 clamp(42px,5vw,68px)/.98 var(--display);letter-spacing:-.085em;margin:13px 0 18px}
+.dossier-intro>p{font-size:12px;line-height:1.9;color:#696e63;max-width:430px}
+.dossier-role{width:100%;margin-top:25px;padding:15px 0;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+.dossier-role span,.dossier-block>span{font:7px var(--mono);letter-spacing:.12em;color:#8a8e83}
+.dossier-role strong{font:500 13px var(--display);color:var(--ink)}
+.dossier-content{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.dossier-block{padding:21px 24px 23px 0}
+.dossier-block+ .dossier-block{padding-left:24px;border-left:1px solid var(--line)}
+.dossier-block ul{list-style:none;margin:15px 0 0;padding:0}
+.dossier-block li{position:relative;padding:10px 0 10px 15px;border-bottom:1px solid #dfe1d9;font-size:10px;line-height:1.5;color:#53594f}
+.dossier-block li:last-child{border-bottom:0}
+.dossier-block li:before{content:'';position:absolute;left:0;top:15px;width:5px;height:5px;background:var(--blue);transform:rotate(45deg)}
+.dossier-block>p{margin:15px 0 0;font-size:10px;line-height:1.9;color:#62675d}
+.detail-disclaimer{display:block;margin:20px 0 18px;font:7px/1.8 var(--mono);letter-spacing:.04em;color:#898d82}
+.detail-return{cursor:pointer;transition:transform .2s,background .2s}
+.detail-return:hover{transform:translateX(4px);background:var(--blue)}
+.product-card{border-right:1px solid var(--line);border-bottom:1px solid var(--line);cursor:pointer;transition:transform .35s cubic-bezier(.2,.7,.2,1),box-shadow .35s,background .35s}
+.product-card:hover{z-index:2;transform:translateY(-3px);box-shadow:0 18px 38px #1c211e12}
+.product-card:focus-visible{z-index:3;outline-offset:-5px}
+.system-search{transition:border-color .2s,box-shadow .2s}
+.system-search:focus-within{border-color:var(--blue);box-shadow:0 3px 0 color-mix(in srgb,var(--blue) 20%,transparent)}
+@media(max-width:760px){
+ .detail-backdrop{padding:0;align-items:flex-end}
+ .detail-panel{width:100%;height:100%;max-height:100dvh;padding:25px 20px 24px;border:0}
+ .dossier-head{padding:8px 42px 15px 0;align-items:flex-start}
+ .dossier-head .section-number{font-size:6px}
+ .dossier-status{font-size:6px;text-align:right}
+ .dossier-layout{grid-template-columns:1fr;gap:22px;padding:20px 0 22px}
+ .dossier-art{height:210px}
+ .dossier-art-rings{width:150px;height:150px}
+ .dossier-art-rings.second{width:110px;height:180px}
+ .dossier-intro h2{font-size:43px;margin:8px 0 12px}
+ .dossier-intro>p{font-size:11px}
+ .dossier-role{margin-top:16px;padding:12px 0}
+ .dossier-content{grid-template-columns:1fr}
+ .dossier-block{padding:17px 0}
+ .dossier-block+ .dossier-block{padding:17px 0;border-left:0;border-top:1px solid var(--line)}
+ .dossier-block li{font-size:9px}
+ .dossier-block>p{font-size:9px}
+ .detail-disclaimer{font-size:6px}
+}
+@media(prefers-reduced-motion:reduce){.product-card,.detail-close,.detail-return{transition:none}}
